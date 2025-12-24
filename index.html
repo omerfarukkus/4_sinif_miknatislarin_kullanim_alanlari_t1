@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mıknatıs Serüveni: 4. Sınıf Fen Bilimleri</title>
+<!-- Google Fonts: Quicksand ve El Yazısı Fontu Patrick Hand -->
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+--primary-color: #FF6B6B;
+--secondary-color: #4ECDC4;
+--text-color: #2D3436;
+--correct-color: #4CAF50;
+--wrong-color: #FF4757;
+--shadow: 5px 5px 15px rgba(0,0,0,0.2);
+
+/* Şık Renkleri */
+--opt-a: #FF6B6B; /* Kırmızı */
+--opt-b: #54a0ff; /* Mavi */
+--opt-c: #feca57; /* Sarı */
+--opt-d: #a55eea; /* Mor */
+}
+
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+font-family: 'Quicksand', sans-serif; /* Ana font */
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+/* Ahşap Masa Görünümü */
+background-color: #e3c099;
+background-image: url("https://www.transparenttextures.com/patterns/wood-pattern.png"); 
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 20px;
+}
+
+.container {
+width: 100%;
+max-width: 650px;
+min-height: 600px;
+background-color: #fff;
+/* Defter Görünümü: Kırmızı kenar çizgisi ve mavi satır çizgileri */
+background-image: 
+linear-gradient(90deg, transparent 59px, #ff9999 60px, transparent 61px),
+linear-gradient(#e5e5e5 1px, transparent 1px);
+background-size: 100% 100%, 100% 35px;
+background-attachment: local;
+
+border-radius: 5px 15px 15px 5px;
+box-shadow: 
+1px 1px 0 rgba(0,0,0,0.1),
+10px 10px 20px rgba(0,0,0,0.15); /* Kağıt kıvrım gölgesi */
+
+position: relative;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+}
+
+/* Defter spiralleri süsü (sol taraf) */
+.container::before {
+content: '';
+position: absolute;
+left: 10px;
+top: 0;
+bottom: 0;
+width: 15px;
+background-image: radial-gradient(circle, #333 30%, transparent 40%);
+background-size: 100% 35px;
+background-position: 0 10px;
+opacity: 0.6;
+z-index: 5;
+}
+
+/* --- Header Section --- */
+.header {
+/* Post-it veya bant görünümü */
+background: #ffda79;
+padding: 15px 20px 15px 70px; /* Spiralden uzaklaşmak için padding */
+color: #333;
+display: flex;
+justify-content: space-between;
+align-items: center;
+box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+transform: rotate(-1deg);
+margin: 10px -5px 20px -5px;
+width: calc(100% + 10px);
+}
+
+.title-box {
+font-family: 'Patrick Hand', cursive; /* El yazısı fontu */
+font-size: 1.5rem;
+font-weight: 700;
+}
+
+.score-box {
+background: #fff;
+padding: 5px 15px;
+border-radius: 20px;
+font-weight: 700;
+border: 2px solid #333;
+font-family: 'Patrick Hand', cursive;
+}
+
+/* --- Screens --- */
+.screen {
+padding: 10px 30px 30px 70px; /* İçerik çizgilerin üzerinde kalsın */
+text-align: center;
+display: none;
+flex: 1;
+}
+
+.screen.active {
+display: flex;
+flex-direction: column;
+justify-content: center;
+}
+
+/* --- Start Screen --- */
+.start-icon {
+font-size: 80px;
+color: var(--primary-color);
+margin-bottom: 20px;
+filter: drop-shadow(2px 2px 0px #333);
+}
+
+.btn-start {
+background: var(--text-color);
+color: white;
+border: none;
+padding: 15px 40px;
+font-size: 1.3rem;
+font-family: 'Patrick Hand', cursive;
+border-radius: 255px 15px 225px 15px/15px 225px 15px 255px; /* Elle çizilmiş buton şekli */
+cursor: pointer;
+box-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+transition: transform 0.2s;
+margin-top: 30px;
+border: 2px solid #333;
+}
+
+.btn-start:active {
+transform: scale(0.95);
+}
+
+/* --- Quiz Screen --- */
+.question-number {
+color: #666;
+font-family: 'Patrick Hand', cursive;
+font-size: 1.2rem;
+margin-bottom: 15px;
+text-align: left;
+border-bottom: 2px dashed #ccc;
+padding-bottom: 5px;
+}
+
+.question-text {
+font-size: 1.4rem;
+font-weight: 600;
+color: var(--text-color);
+margin-bottom: 30px;
+line-height: 1.6;
+text-align: left;
+}
+
+.options-grid {
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+
+.option-btn {
+background: #fff;
+border: 2px solid #333;
+border-radius: 50px; /* Yuvarlak hatlar */
+padding: 10px;
+display: flex;
+align-items: center;
+cursor: pointer;
+transition: all 0.2s;
+position: relative;
+box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+}
+
+.option-btn:hover:not(.disabled) {
+transform: translateX(5px);
+background-color: #f9f9f9;
+}
+
+/* Yuvarlak Harf Kısmı */
+.option-letter {
+width: 45px;
+height: 45px;
+border-radius: 50%;
+display: flex;
+justify-content: center;
+align-items: center;
+color: white;
+font-weight: 700;
+font-size: 1.2rem;
+margin-right: 15px;
+flex-shrink: 0;
+border: 2px solid #333;
+}
+
+.option-text {
+font-size: 1.1rem;
+font-weight: 600;
+color: #333;
+text-align: left;
+flex-grow: 1;
+}
+
+/* Şık Renkleri - Dinamik olarak atanacak ama CSS defaultları */
+.option-btn:nth-child(1) .option-letter { background-color: var(--opt-a); }
+.option-btn:nth-child(2) .option-letter { background-color: var(--opt-b); }
+.option-btn:nth-child(3) .option-letter { background-color: var(--opt-c); }
+.option-btn:nth-child(4) .option-letter { background-color: var(--opt-d); }
+
+/* Cevap Durumları */
+.option-btn.correct {
+background: #dff9fb;
+border-color: var(--correct-color);
+box-shadow: 0 0 10px var(--correct-color);
+}
+.option-btn.correct .option-letter {
+background-color: var(--correct-color) !important;
+border-color: var(--correct-color);
+}
+
+.option-btn.wrong {
+background: #ffcccc;
+border-color: var(--wrong-color);
+}
+.option-btn.wrong .option-letter {
+background-color: var(--wrong-color) !important;
+border-color: var(--wrong-color);
+}
+
+.option-btn.disabled {
+cursor: default;
+/* Diğer şıklar soluklaşsın */
+opacity: 0.7;
+}
+
+/* Seçilmiş ama doğru/yanlış olanı belirgin yap */
+.option-btn.disabled.correct, .option-btn.disabled.wrong {
+opacity: 1;
+}
+
+/* --- Result Screen --- */
+.result-stats {
+display: flex;
+justify-content: center;
+gap: 20px;
+margin: 20px 0;
+}
+
+.stat-box {
+background: #fff;
+padding: 10px 20px;
+border-radius: 10px;
+min-width: 90px;
+border: 2px solid #333;
+box-shadow: 3px 3px 0 #ccc;
+}
+
+.stat-value {
+font-size: 1.8rem;
+font-weight: 700;
+display: block;
+font-family: 'Patrick Hand', cursive;
+}
+
+.stat-label {
+font-size: 0.9rem;
+color: #666;
+}
+
+.final-message {
+font-size: 1.5rem;
+color: var(--text-color);
+margin: 20px 0;
+font-weight: 700;
+font-family: 'Patrick Hand', cursive;
+}
+
+/* --- Responsive --- */
+@media (max-width: 600px) {
+.container {
+padding-left: 10px; /* Mobilde sol boşluğu azalt */
+background-image: 
+linear-gradient(90deg, transparent 39px, #ff9999 40px, transparent 41px),
+linear-gradient(#e5e5e5 1px, transparent 1px);
+}
+.container::before {
+left: -5px; /* Mobilde spirali biraz sola çek */
+}
+.screen {
+padding: 15px 15px 15px 45px; /* Mobilde içeriği sola yaklaştır */
+}
+.header {
+padding-left: 50px;
+}
+.question-text {
+font-size: 1.1rem;
+}
+.option-btn {
+padding: 8px;
+}
+.option-letter {
+width: 35px;
+height: 35px;
+font-size: 1rem;
+}
+.option-text {
+font-size: 0.95rem;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<!-- Header (Puan ve Başlık) -->
+<div class="header">
+<div class="title-box">
+Mıknatıs Notları <i class="fa-solid fa-pencil"></i>
+</div>
+<div class="score-box">
+Puan: <span id="score">0</span>
+</div>
+</div>
+
+<!-- 1. Giriş Ekranı -->
+<div id="start-screen" class="screen active">
+<div class="start-icon">
+<i class="fa-solid fa-magnet"></i>
+</div>
+<h2 style="font-family: 'Patrick Hand', cursive; font-size: 2rem;">Fen Sınavı</h2>
+<p style="margin-top: 10px; color: #555;">Mıknatıs konusunu ne kadar biliyorsun?</p>
+
+<div style="background:#fff; border:2px solid #333; padding:15px; margin: 20px auto; max-width: 300px; transform: rotate(1deg); box-shadow: 3px 3px 0 rgba(0,0,0,0.1);">
+<ul style="list-style: none; text-align: left; font-family: 'Patrick Hand', cursive; font-size: 1.1rem;">
+<li><i class="fa-solid fa-check" style="color:var(--correct-color)"></i> Doğru: <b>+10 Puan</b></li>
+<li><i class="fa-solid fa-xmark" style="color:var(--wrong-color)"></i> Yanlış: <b>-5 Puan</b></li>
+<li><i class="fa-solid fa-clock"></i> Hızlı Cevap!</li>
+</ul>
+</div>
+
+<button class="btn-start" onclick="startGame()">Sınavı Başlat</button>
+</div>
+
+<!-- 2. Oyun Ekranı -->
+<div id="quiz-screen" class="screen">
+<div class="question-number">SORU <span id="current-q-num">1</span></div>
+<div class="question-text" id="question-text">Soru buraya gelecek...</div>
+
+<div class="options-grid" id="options-container">
+<!-- Şıklar JS ile buraya eklenecek -->
+</div>
+<!-- "Sonraki" butonu kaldırıldı, otomatik geçiş var -->
+</div>
+
+<!-- 3. Sonuç Ekranı -->
+<div id="result-screen" class="screen">
+<div style="font-size: 80px; color: #FFD700; filter: drop-shadow(2px 2px 0 #333);">
+<i class="fa-solid fa-medal"></i>
+</div>
+<h2 style="font-family: 'Patrick Hand', cursive; font-size: 2rem; margin-top:10px;">Sonuçlar</h2>
+
+<div class="result-stats">
+<div class="stat-box" style="border-color: var(--secondary-color)">
+<span class="stat-value" id="final-score" style="color: var(--secondary-color)">0</span>
+<span class="stat-label">Puan</span>
+</div>
+<div class="stat-box" style="border-color: var(--correct-color)">
+<span class="stat-value" id="final-correct" style="color: var(--correct-color)">0</span>
+<span class="stat-label">Doğru</span>
+</div>
+<div class="stat-box" style="border-color: var(--wrong-color)">
+<span class="stat-value" id="final-wrong" style="color: var(--wrong-color)">0</span>
+<span class="stat-label">Yanlış</span>
+</div>
+</div>
+
+<p class="final-message" id="final-message">Harika İş Çıkardın!</p>
+
+<button class="btn-start" onclick="restartGame()">Tekrar Dene</button>
+</div>
+</div>
+
+<script>
+// --- OYUN VERİLERİ (12 Özgün Soru) ---
+const questions = [
+{
+question: "Aşağıdaki eşyalardan hangisinin kapağının sıkıca kapanması için içinde mıknatıs kullanılır?",
+options: ["Tahta Sandık", "Buzdolabı", "Karton Kutu", "Plastik Şişe"],
+answer: 1 
+},
+{
+question: "Denizciler ve dağcılar yönlerini bulmak için içinde mıknatıs olan hangi aleti kullanırlar?",
+options: ["Termometre", "Teleskop", "Pusula", "Büyüteç"],
+answer: 2
+},
+{
+question: "Aşağıdaki ulaşım araçlarından hangisi, raylara değmeden çok hızlı gitmek için güçlü mıknatıslar kullanır?",
+options: ["Maglev Treni", "Buharlı Tren", "Otobüs", "Bisiklet"],
+answer: 0
+},
+{
+question: "Hastanelerde kullanılan ve vücudumuzun içini görüntülemeye yarayan 'MR' cihazı, hangi özelliği kullanır?",
+options: ["Su basıncı", "Güçlü Mıknatıslar", "Güneş enerjisi", "Rüzgar gücü"],
+answer: 1
+},
+{
+question: "Geri dönüşüm tesislerinde, çöplerin arasındaki demir parçalarını ayıklamak için ne kullanılır?",
+options: ["Büyük Mıknatıslar", "Dev Süpürgeler", "Su hortumu", "Fanlar"],
+answer: 0
+},
+{
+question: "Aşağıdaki teknolojik aletlerin hangisinin içinde veri depolamak (bilgi saklamak) için mıknatıs kullanılır?",
+options: ["Tükenmez Kalem", "Sabit Disk (Harddisk)", "Kağıt Defter", "Cam Bardak"],
+answer: 1
+},
+{
+question: "Hoparlör ve mikrofon gibi ses cihazlarının içinde mıknatıs bulunur mu?",
+options: ["Hayır, bulunmaz", "Sadece mikrofonlarda bulunur", "Evet, bulunur", "Sadece hoparlörde bulunmaz"],
+answer: 2
+},
+{
+question: "Çantamızın veya cüzdanımızın kapağının 'çıt' diye kapanmasını sağlayan mıknatıs özelliği hangisidir?",
+options: ["İtme kuvveti", "Çekme kuvveti", "Döndürme kuvveti", "Isıtma özelliği"],
+answer: 1
+},
+{
+question: "Banka kartlarının arkasındaki siyah şeritte bilgilerimiz nasıl saklanır?",
+options: ["Mürekkep ile", "Manyetik (Mıknatıslı) şerit ile", "Yapıştırıcı ile", "Plastik kaplama ile"],
+answer: 1
+},
+{
+question: "Aşağıdakilerden hangisi mıknatısların 'yeni' kullanım alanlarına örnektir?",
+options: ["Pusula iğnesi", "Dolap süsü", "Maglev Trenleri", "Terzi iğneleri"],
+answer: 2
+},
+{
+question: "Bir hurdalıkta demir, nikel ve kobalt gibi maddeleri diğer çöplerden ayırmak için vinçlerin ucuna ne takılır?",
+options: ["Dev bir mıknatıs", "Büyük bir kanca", "Plastik bir torba", "Keskin bir bıçak"],
+answer: 0
+},
+{
+question: "Elektrik motorlarının (örneğin vantilatör veya matkap) içinde mıknatıs var mıdır?",
+options: ["Hayır, sadece elektrik vardır", "Evet, mıknatıslar hareket sağlar", "Sadece pilli olanlarda vardır", "Hiçbirinde yoktur"],
+answer: 1
+}
+];
+
+// --- DEĞİŞKENLER ---
+let currentQuestionIndex = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let gameActive = false;
+
+// --- ELEMENT SEÇİCİLERİ ---
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const scoreDisplay = document.getElementById('score');
+const currentQNumDisplay = document.getElementById('current-q-num');
+
+// --- FONKSİYONLAR ---
+
+function startGame() {
+score = 0;
+currentQuestionIndex = 0;
+correctCount = 0;
+wrongCount = 0;
+gameActive = true;
+
+updateScore();
+
+// Ekran geçişi
+startScreen.classList.remove('active');
+quizScreen.classList.add('active');
+resultScreen.classList.remove('active');
+
+showQuestion();
+}
+
+function showQuestion() {
+const q = questions[currentQuestionIndex];
+
+// UI Güncelleme
+currentQNumDisplay.textContent = currentQuestionIndex + 1;
+questionText.textContent = q.question;
+optionsContainer.innerHTML = '';
+
+// Şıkları oluştur
+q.options.forEach((opt, index) => {
+const btn = document.createElement('div'); // button yerine div kullandım daha rahat stil için
+btn.className = 'option-btn';
+
+// Yuvarlak Harf
+const letterSpan = document.createElement('span');
+letterSpan.className = 'option-letter';
+letterSpan.textContent = getLetter(index);
+
+// Cevap Metni
+const textSpan = document.createElement('span');
+textSpan.className = 'option-text';
+textSpan.textContent = opt;
+
+btn.appendChild(letterSpan);
+btn.appendChild(textSpan);
+
+btn.onclick = () => selectOption(index, btn);
+optionsContainer.appendChild(btn);
+});
+}
+
+function getLetter(index) {
+return ["A", "B", "C", "D"][index];
+}
+
+function selectOption(selectedIndex, btnElement) {
+if (!gameActive || btnElement.classList.contains('disabled')) return;
+
+const correctIndex = questions[currentQuestionIndex].answer;
+const allOptions = document.querySelectorAll('.option-btn');
+
+// Tüm butonları devre dışı bırak
+allOptions.forEach(btn => btn.classList.add('disabled'));
+
+let isCorrect = false;
+
+if (selectedIndex === correctIndex) {
+// DOĞRU CEVAP
+btnElement.classList.add('correct');
+// İkon ekle
+const icon = document.createElement('i');
+icon.className = 'fa-solid fa-check';
+icon.style.marginLeft = "10px";
+icon.style.color = "var(--correct-color)";
+btnElement.appendChild(icon);
+
+score += 10;
+correctCount++;
+isCorrect = true;
+} else {
+// YANLIŞ CEVAP
+btnElement.classList.add('wrong');
+const icon = document.createElement('i');
+icon.className = 'fa-solid fa-xmark';
+icon.style.marginLeft = "10px";
+icon.style.color = "var(--wrong-color)";
+btnElement.appendChild(icon);
+
+score -= 5;
+wrongCount++;
+
+// Doğru olanı da göster
+const correctBtn = allOptions[correctIndex];
+correctBtn.classList.add('correct');
+const correctIcon = document.createElement('i');
+correctIcon.className = 'fa-solid fa-check';
+correctIcon.style.marginLeft = "10px";
+correctIcon.style.color = "var(--correct-color)";
+correctBtn.appendChild(correctIcon);
+}
+
+updateScore();
+
+// OTOMATİK GEÇİŞ (1.5 Saniye Bekle)
+setTimeout(() => {
+nextQuestion();
+}, 1500);
+}
+
+function nextQuestion() {
+currentQuestionIndex++;
+
+if (currentQuestionIndex < questions.length) {
+showQuestion();
+} else {
+endGame();
+}
+}
+
+function updateScore() {
+scoreDisplay.textContent = score;
+}
+
+function endGame() {
+gameActive = false;
+quizScreen.classList.remove('active');
+resultScreen.classList.add('active');
+
+// İstatistikleri yazdır
+document.getElementById('final-score').textContent = score;
+document.getElementById('final-correct').textContent = correctCount;
+document.getElementById('final-wrong').textContent = wrongCount;
+
+// Mesaj belirle
+const msgElement = document.getElementById('final-message');
+if (score >= 100) {
+msgElement.textContent = "Mükemmel Not! Tam bir Fen Dehasısın! 🌟";
+} else if (score >= 70) {
+msgElement.textContent = "Çok İyi! Defterin yıldızlarla dolu! 👏";
+} else if (score >= 40) {
+msgElement.textContent = "Güzel deneme, konuları tekrar edelim. 👍";
+} else {
+msgElement.textContent = "Pes etmek yok! Biraz daha çalışırsan başarırsın. 💪";
+}
+}
+
+function restartGame() {
+startGame();
+}
+</script>
+
+</body>
+</html>
